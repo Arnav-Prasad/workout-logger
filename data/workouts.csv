@@ -1,2 +1,8 @@
-date,exercise,set,weight,reps,overload
-2026-11-28,bench press,1,185.0,8,
+date,exercise,set_num,weight,reps,overload
+2026-11-18,bench press,1,185.0,8,
+2026-11-18,dumbbell curl,1,45.0,4,
+2026-11-18,dumbbell curl,2,45.0,3,
+2026-11-19,leg press,1,360.0,12,
+2026-11-19,bench press,1,190.0,7,
+2026-11-19,dumbbell curl,1,45.0,5,
+2026-11-19,dumbbell curl,2,45.0,3,
