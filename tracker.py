@@ -25,7 +25,7 @@ def save_set(date, exercise, set_num, weight, reps):
     if not os.path.exists(CSV_PATH):
         pd.DataFrame(columns=COLUMNS).to_csv(CSV_PATH, index=False)
     entry = pd.DataFrame(columns=COLUMNS,
-                         data=[[date, exercise.lower(), set_num, weight, reps, None]])
+                         data=[[date, exercise.strip().lower(), set_num, weight, reps, None]])
     entry.to_csv(CSV_PATH, 
                 mode='a', 
                 header=False,
@@ -44,20 +44,35 @@ def cmd_log(args):
             args.reps)
         print("Set logged")
 
+def cmd_history(args):
+    # Load the history using load_history()
+    # If args.exercise is given, normalize and filter rows to it
+    # If args.date is given, filter rows to that date
+    df = load_history()
+    if args.exercise is not None:
+        name = args.exercise.strip().lower()
+        df = df[df["exercise"] == name]
+
+    if args.date is not None:
+        df = df[df["date"] == args.date]
+
+    if df.empty:
+        print("No sessions found")
+    else:
+        print(df.to_string(index=False))
+
 # tests (ignore)
-# def main():
-#     parser = argparse.ArgumentParser(description="Workout Logger")
-#     subparsers = parser.add_subparsers(dest="command", required=True)
+def main():
+    parser = argparse.ArgumentParser(description="Workout Logger")
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
-#     log_parser = subparsers.add_parser("log", help="Log a set")
-#     log_parser.add_argument("exercise")
-#     log_parser.add_argument("set_num", type=int)
-#     log_parser.add_argument("weight", type=float)
-#     log_parser.add_argument("reps", type=int)
-#     log_parser.set_defaults(func=cmd_log)
+    history_parser = subparsers.add_parser("history", help="Load session history")
+    history_parser.add_argument("--exercise")
+    history_parser.add_argument("--date")
+    history_parser.set_defaults(func=cmd_history)
 
-#     args = parser.parse_args()
-#     args.func(args)
+    args = parser.parse_args()
+    args.func(args)
 
-# if __name__ == "__main__":
-#     main()
+if __name__ == "__main__":
+    main()
