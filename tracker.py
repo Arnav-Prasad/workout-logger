@@ -64,10 +64,10 @@ def cmd_history(args):
 def cmd_compare(args):
     # Compare the two most recent instances of args.exercise
     # If fewer than 2, print "Too few sessions"
-    df = load_history()
-    df = df[df["exercise"] == args.exercise.strip().lower()]
+    full = load_history()
+    df = full[full["exercise"] == args.exercise.strip().lower()]
     dates = sorted(df["date"].unique())
-    if (len(dates) < 2):
+    if len(dates) < 2:
         print("Too few sessions")
         return
     
@@ -75,12 +75,26 @@ def cmd_compare(args):
     curr = get_session(df, args.exercise.strip().lower(), dates[-1])
     paired = pd.merge(prev, curr, on="set_num", suffixes=("_prev", "_curr"))
 
+    paired["overload"] = paired.apply(set_overloaded, axis=1)
+
     print(f"{args.exercise.strip().lower()}: {dates[-2]} vs {dates[-1]}")
+    
+    full["overload"] = full["overload"].astype("object") # Convert to None/NaN
     for _, row in paired.iterrows():
         print(f"Set {row['set_num']}: {row['weight_prev']} x {row['reps_prev']} " +
               f"-> {row['weight_curr']} x {row['reps_curr']}")
+        match = ((full["exercise"] == args.exercise.strip().lower()) & 
+                 (full["date"] == dates[-1]) & 
+                 (full["set_num"] == row["set_num"]))
+        full.loc[match, "overload"] = row["overload"]
+    full.to_csv(CSV_PATH, index=False)
+
     print(f"Top weight: {top_weight(prev)} -> {top_weight(curr)}")
     print(f"Total volume: {sum(add_set_volume(prev)['volume'])} -> {sum(add_set_volume(curr)['volume'])}")
+    if paired["overload"].any():
+        print("Progressive overload has been achieved")
+    else:
+        print("Progressive overload has not been achieved")
 
 def add_set_volume(df):
     # Add a "volume" column equal to weight * reps for each row
@@ -98,6 +112,13 @@ def get_session(df, exercise, date):
 def top_weight(df):
     # Return top weight in df
     return df["weight"].max()
+
+def set_overloaded(df):
+    if df["weight_curr"] > df["weight_prev"]:
+        return True
+    if df["weight_curr"] == df["weight_prev"] and df["reps_curr"] > df["reps_prev"]:
+        return True
+    return False
 
 def main():
     parser = argparse.ArgumentParser(description="Workout Logger")
