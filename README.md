@@ -14,11 +14,26 @@ Version 1.0 (MVP) does 4 things:
 - **Compare sessions:** compare an exercise's most recent session to the previous one
 - **Flag progressive overload:** save whether overload was achieved and print the result
 
-**How progressive overload is measured:** A set counts as progressive overload if its weight or reps increased compared to the matching set from the previous session. Adding extra sets does not count.
+**How progressive overload is measured:** Each set is compared to the matching set from the previous session of the same exercise. A set counts as progressive overload if its weight or reps increased compared to the matching set from the previous session. Adding extra sets does not count. A session achieves progressive overload if at least one set does.
 
 ![System diagram](docs/WorkoutLoggerSystemDiagramCS193.png)
 
 ![Eisenhower matrix](docs/WorkoutLoggerEisenhowerMatrixCS193.png)
+
+## Usage
+
+```bash
+pip install -r requirements.txt
+
+# Log a set: exercise, set number, weight, reps
+python tracker.py log "bench press" 1 185 8
+
+# View past sets, optionally filtered
+python tracker.py history --exercise "bench press" --date 2026-11-29
+
+# Compare the last two sessions of an exercise
+python tracker.py compare "bench press"
+```
 
 ## Future Plans
 
