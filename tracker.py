@@ -61,10 +61,16 @@ def cmd_history(args):
     else:
         print(df.to_string(index=False))
 
-# tests (ignore)
 def main():
     parser = argparse.ArgumentParser(description="Workout Logger")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    log_parser = subparsers.add_parser("log", help="Log a set")
+    log_parser.add_argument("exercise")
+    log_parser.add_argument("set_num", type=int)
+    log_parser.add_argument("weight", type=float)
+    log_parser.add_argument("reps", type=int)
+    log_parser.set_defaults(func=cmd_log)
 
     history_parser = subparsers.add_parser("history", help="Load session history")
     history_parser.add_argument("--exercise")
