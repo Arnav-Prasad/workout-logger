@@ -1,8 +1,10 @@
 import os
 import pandas as pd
+import argparse
+from datetime import date
 
 CSV_PATH = "data/workouts.csv"
-COLUMNS = ["date", "exercise", "set", "weight", "reps", "overload"]
+COLUMNS = ["date", "exercise", "set_num", "weight", "reps", "overload"]
 
 def load_history():
     # If the file doesn't exist yet, return an empty DataFrame with COLUMNS
@@ -29,8 +31,33 @@ def save_set(date, exercise, set_num, weight, reps):
                 header=False,
                 index=False)
 
+def cmd_log(args):
+    # Validate the arguments, then call save_set()
+    # Output "Set logged"
+    if not args.exercise.strip() or args.set_num <= 0 or args.weight < 0 or args.reps <= 0:
+        print("Invalid information")
+    else:
+        save_set(date.today(),
+            args.exercise,
+            args.set_num,
+            args.weight,
+            args.reps)
+        print("Set logged")
+
 # tests (ignore)
+# def main():
+#     parser = argparse.ArgumentParser(description="Workout Logger")
+#     subparsers = parser.add_subparsers(dest="command", required=True)
+
+#     log_parser = subparsers.add_parser("log", help="Log a set")
+#     log_parser.add_argument("exercise")
+#     log_parser.add_argument("set_num", type=int)
+#     log_parser.add_argument("weight", type=float)
+#     log_parser.add_argument("reps", type=int)
+#     log_parser.set_defaults(func=cmd_log)
+
+#     args = parser.parse_args()
+#     args.func(args)
+
 # if __name__ == "__main__":
-#     save_set("2026-11-12", "Bench Press", 1, 185, 8)
-#     save_set("2026-11-12", "bench press ", 2, 185, 7)
-#     print(load_history())
+#     main()
