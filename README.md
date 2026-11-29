@@ -33,11 +33,14 @@ python tracker.py history --exercise "bench press" --date 2026-11-29
 
 # Compare the last two sessions of an exercise
 python tracker.py compare "bench press"
+
+# Calculate your one rep max
+python tracker.py e1rm "bench press"
 ```
 
 ## Future Plans
 
-- [ ] Estimated one-rep max calculation
+- [x] Estimated one-rep max calculation
 - [ ] Log rest times / built-in rest stopwatch
 - [ ] Progress charts per exercise
 
