@@ -61,6 +61,27 @@ def cmd_history(args):
     else:
         print(df.to_string(index=False))
 
+def cmd_compare(args):
+    # Compare the two most recent instances of args.exercise
+    # If fewer than 2, print "Too few sessions"
+    df = load_history()
+    df = df[df["exercise"] == args.exercise.strip().lower()]
+    dates = sorted(df["date"].unique())
+    if (len(dates) < 2):
+        print("Too few sessions")
+        return
+    
+    prev = get_session(df, args.exercise.strip().lower(), dates[-2])
+    curr = get_session(df, args.exercise.strip().lower(), dates[-1])
+    paired = pd.merge(prev, curr, on="set_num", suffixes=("_prev", "_curr"))
+
+    print(f"{args.exercise.strip().lower()}: {dates[-2]} vs {dates[-1]}")
+    for _, row in paired.iterrows():
+        print(f"Set {row['set_num']}: {row['weight_prev']} x {row['reps_prev']} " +
+              f"-> {row['weight_curr']} x {row['reps_curr']}")
+    print(f"Top weight: {top_weight(prev)} -> {top_weight(curr)}")
+    print(f"Total volume: {sum(add_set_volume(prev)['volume'])} -> {sum(add_set_volume(curr)['volume'])}")
+
 def add_set_volume(df):
     # Add a "volume" column equal to weight * reps for each row
     # Return the resultant DataFrame
@@ -93,6 +114,10 @@ def main():
     history_parser.add_argument("--exercise")
     history_parser.add_argument("--date")
     history_parser.set_defaults(func=cmd_history)
+
+    compare_parser = subparsers.add_parser("compare", help="Compare the last two sessions")
+    compare_parser.add_argument("exercise")
+    compare_parser.set_defaults(func=cmd_compare)
 
     args = parser.parse_args()
     args.func(args)
