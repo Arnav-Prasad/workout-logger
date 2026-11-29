@@ -114,6 +114,21 @@ def cmd_compare(args):
     else:
         print("Progressive overload has not been achieved")
 
+def cmd_e1rm(args):
+    # Print the best estimated one-rep max for each session of an exercise
+    df = load_history()
+    df = df[df["exercise"] == args.exercise.strip().lower()]
+
+    if df.empty:
+        print("No sessions found")
+        return
+
+    latest = sorted(df["date"].unique())[-1]
+    session = get_session(df, args.exercise.strip().lower(), latest)
+
+    best = max(estimate_1rm(row["weight"], row["reps"]) for _, row in session.iterrows())
+    print(f"{args.exercise.strip().lower()} estimated 1RM ({latest}): {best:.1f}")
+
 def add_set_volume(df):
     # Add a "volume" column equal to weight * reps for each row
     # Return the resultant DataFrame
@@ -132,11 +147,19 @@ def top_weight(df):
     return df["weight"].max()
 
 def set_overloaded(df):
+    # Return whether df has overload or not
     if df["weight_curr"] > df["weight_prev"]:
         return True
     if df["weight_curr"] == df["weight_prev"] and df["reps_curr"] > df["reps_prev"]:
         return True
     return False
+
+def estimate_1rm(weight, reps):
+    # Epley formula
+    # A 1-rep set is already a true max
+    if reps == 1:
+        return weight
+    return weight * (1 + reps / 30)
 
 def main():
     parser = argparse.ArgumentParser(description="Workout Logger")
@@ -157,6 +180,10 @@ def main():
     compare_parser = subparsers.add_parser("compare", help="Compare the last two sessions")
     compare_parser.add_argument("exercise")
     compare_parser.set_defaults(func=cmd_compare)
+
+    e1rm_parser = subparsers.add_parser("e1rm", help="Show estimated one-rep max per session")
+    e1rm_parser.add_argument("exercise")
+    e1rm_parser.set_defaults(func=cmd_e1rm)
 
     args = parser.parse_args()
     args.func(args)
