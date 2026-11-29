@@ -9,6 +9,7 @@ COLUMNS = ["date", "exercise", "set_num", "weight", "reps", "overload"]
 def load_history():
     # If the file doesn't exist yet, return an empty DataFrame with COLUMNS
     # Otherwise, read the CSV into a DataFrame and return it
+    os.makedirs("data", exist_ok=True)
     if not os.path.exists(CSV_PATH):
         pd.DataFrame(columns=COLUMNS).to_csv(CSV_PATH, index=False)
     try:
@@ -33,16 +34,29 @@ def save_set(date, exercise, set_num, weight, reps):
 
 def cmd_log(args):
     # Validate the arguments, then call save_set()
+    # Sets must be logged in order: the next set is one more than today's count
     # Output "Set logged"
     if not args.exercise.strip() or args.set_num <= 0 or args.weight < 0 or args.reps <= 0:
         print("Invalid information")
-    else:
-        save_set(date.today(),
-            args.exercise,
-            args.set_num,
-            args.weight,
-            args.reps)
-        print("Set logged")
+        return
+    
+    name = args.exercise.strip().lower()
+    today = date.today().isoformat()
+
+    df = load_history()
+    today_sets = df[(df["exercise"] == name) & (df["date"] == today)]
+    expected = len(today_sets) + 1
+
+    if args.set_num != expected:
+        print(f"Next set for {name} today is set {expected}")
+        return
+
+    save_set(date.today(),
+        args.exercise,
+        args.set_num,
+        args.weight,
+        args.reps)
+    print("Set logged")
 
 def cmd_history(args):
     # Load the history using load_history()
@@ -74,6 +88,10 @@ def cmd_compare(args):
     prev = get_session(df, args.exercise.strip().lower(), dates[-2])
     curr = get_session(df, args.exercise.strip().lower(), dates[-1])
     paired = pd.merge(prev, curr, on="set_num", suffixes=("_prev", "_curr"))
+
+    if paired.empty:
+        print("No matching sets to compare")
+        return
 
     paired["overload"] = paired.apply(set_overloaded, axis=1)
 
