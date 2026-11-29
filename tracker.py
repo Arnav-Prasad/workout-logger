@@ -61,6 +61,23 @@ def cmd_history(args):
     else:
         print(df.to_string(index=False))
 
+def add_set_volume(df):
+    # Add a "volume" column equal to weight * reps for each row
+    # Return the resultant DataFrame
+    df = df.copy()
+    df["volume"] = df["weight"] * df["reps"]
+    return df
+
+def get_session(df, exercise, date):
+    # Return only the rows for this exercise on this date
+    # DataFrame is sorted by set_num
+    df = df[(df["exercise"] == exercise) & (df["date"] == date)]
+    return df.sort_values("set_num")
+    
+def top_weight(df):
+    # Return top weight in df
+    return df["weight"].max()
+
 def main():
     parser = argparse.ArgumentParser(description="Workout Logger")
     subparsers = parser.add_subparsers(dest="command", required=True)
