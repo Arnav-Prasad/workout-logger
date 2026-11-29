@@ -8,45 +8,80 @@ Progressive overload (gradually increasing load, repetitions, or achieving bette
 
 ## How It Works
 
-Version 1.0 (MVP) does 4 things:
-- **Log a set:** record any exercise, set number, weight, and reps from the command line
-- **Save and load history:** every set is stored as a row in a CSV file
-- **Compare sessions:** compare an exercise's most recent session to the previous one
-- **Flag progressive overload:** save whether overload was achieved and print the result
+The tool has four commands:
+- **`log`:** record a set (any exercise name, set number, weight, reps) for today. Sets must be logged in order so they can be matched across sessions.
+- **`history`:** view past sets, optionally filtered by exercise and/or date
+- **`compare`:** compare an exercise's most recent session to the previous one, set by set, flag whether progressive overload was achieved, and save the result to the CSV
+- **`e1rm`:** estimate your one-rep max from the best set of your latest session (Epley formula)
 
-**How progressive overload is measured:** Each set is compared to the matching set from the previous session of the same exercise. A set counts as progressive overload if its weight or reps increased compared to the matching set from the previous session. Adding extra sets does not count. A session achieves progressive overload if at least one set does.
+**How progressive overload is measured:** each set is compared to the matching set (set 1 vs. set 1, set 2 vs. set 2) from the previous session of the same exercise. A set counts as progressive overload if its weight increased, or if its weight stayed the same and its reps increased. Adding extra sets does not count. A session achieves progressive overload if at least one set does.
 
 ![System diagram](docs/WorkoutLoggerSystemDiagramCS193.png)
 
 ![Eisenhower matrix](docs/WorkoutLoggerEisenhowerMatrixCS193.png)
 
+## Setup
+
+Requires Python 3.
+
+```bash
+git clone https://github.com/Arnav-Prasad/workout-logger
+cd workout-logger
+pip install -r requirements.txt
+```
+
+Workout data is stored in `data/workouts.csv`. The file is created automatically the first time you run a command.
+
 ## Usage
 
 ```bash
-pip install -r requirements.txt
-
-# Log a set: exercise, set number, weight, reps
+# Log a set for today: exercise, set number, weight, reps
 python tracker.py log "bench press" 1 185 8
 
-# View past sets, optionally filtered
+# View past sets, optionally filtered by exercise and/or date
 python tracker.py history --exercise "bench press" --date 2026-11-29
 
 # Compare the last two sessions of an exercise
 python tracker.py compare "bench press"
 
-# Calculate your one rep max
+# Estimate your one-rep max from the latest session
 python tracker.py e1rm "bench press"
 ```
 
-## Future Plans
+### Example
 
+```
+$ python tracker.py compare "bench press"
+bench press: 2026-11-27 vs 2026-11-28
+Set 1: 185.0 x 8 -> 190.0 x 6   overload
+Set 2: 185.0 x 7 -> 185.0 x 8   overload
+Set 3: 185.0 x 6 -> 175.0 x 10   no overload
+Top weight: 185.0 -> 190.0
+Total volume: 3885.0 -> 5295.0
+Progressive overload has been achieved
+
+$ python tracker.py e1rm "bench press"
+bench press estimated 1RM (2026-11-28): 234.3
+```
+
+## Demo
+
+[Video walkthrough](LINK_TO_VIDEO)
+
+## Roadmap
+
+- [x] Log sets from the command line
+- [x] Save and load workout history (CSV)
+- [x] Compare sessions set by set
+- [x] Flag progressive overload and save the result
 - [x] Estimated one-rep max calculation
 - [ ] Log rest times / built-in rest stopwatch
 - [ ] Progress charts per exercise
 
 ## Tech Stack
 
-- **Language:** Python
-- **Libraries:** pandas, argparse, datetime, matplotlib (post-MVP)
-- **Data storage:** CSV file (one row per set)
-- **Other tools:** Git and GitHub
+- **Language:** Python 3
+- **Libraries:** pandas (data handling), argparse and datetime (Python standard library)
+- **External tools:** none; all data is entered by the user
+- **Data storage:** local CSV file (`data/workouts.csv`), one row per set
+- **Version control:** Git and GitHub
