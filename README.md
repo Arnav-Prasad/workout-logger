@@ -51,7 +51,6 @@ python tracker.py e1rm "bench press"
 ```
 
 ### Example
-### Example
 
 Using the included sample data, before logging anything new:
 
