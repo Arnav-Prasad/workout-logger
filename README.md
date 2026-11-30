@@ -51,19 +51,20 @@ python tracker.py e1rm "bench press"
 ```
 
 ### Example
+### Example
+
+Using the included sample data, before logging anything new:
 
 ```
 $ python tracker.py compare "bench press"
-bench press: 2026-11-28 vs 2026-11-29
-Set 1: 185.0 x 8 -> 190.0 x 6   overload
-Set 2: 185.0 x 7 -> 185.0 x 8   overload
-Set 3: 185.0 x 6 -> 175.0 x 10   no overload
-Top weight: 185.0 -> 190.0
-Total volume: 3885.0 -> 5295.0
+bench press: 2026-11-26 vs 2026-11-28
+Set 1: 225.0 x 4 -> 225.0 x 5   overload
+Top weight: 225.0 -> 225.0
+Total volume: 1800.0 -> 1125.0
 Progressive overload has been achieved
 
 $ python tracker.py e1rm "bench press"
-bench press estimated 1RM (2026-11-28): 234.3
+bench press estimated 1RM (2026-11-28): 262.5
 ```
 
 ## Demo
