@@ -30,6 +30,8 @@ cd workout-logger
 pip install -r requirements.txt
 ```
 
+If `python` isn't found, use `python3` and `pip3` instead.
+
 Workout data is stored in `data/workouts.csv`. The file is created automatically the first time you run a command.
 
 ## Usage
@@ -52,7 +54,7 @@ python tracker.py e1rm "bench press"
 
 ```
 $ python tracker.py compare "bench press"
-bench press: 2026-11-27 vs 2026-11-28
+bench press: 2026-11-28 vs 2026-11-29
 Set 1: 185.0 x 8 -> 190.0 x 6   overload
 Set 2: 185.0 x 7 -> 185.0 x 8   overload
 Set 3: 185.0 x 6 -> 175.0 x 10   no overload
@@ -66,7 +68,7 @@ bench press estimated 1RM (2026-11-28): 234.3
 
 ## Demo
 
-[Video walkthrough](LINK_TO_VIDEO)
+[Video walkthrough](https://www.youtube.com/watch?v=1VTYt4MUFUE)
 
 ## Roadmap
 
