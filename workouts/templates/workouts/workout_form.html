@@ -1,0 +1,26 @@
+{% extends "workouts/base.html" %}
+
+{% block title %}Log workout{% endblock %}
+
+{% block content %}
+  <h1>Log workout</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <h2>Sets</h2>
+{{ formset.management_form }}
+{{ formset.non_form_errors }}
+<table>
+  <tr><th>Exercise</th><th>Set</th><th>Weight</th><th>Reps</th></tr>
+  {% for row in formset %}
+    <tr>
+      <td>{{ row.exercise }} {{ row.exercise.errors }}</td>
+      <td>{{ row.set_number }} {{ row.set_number.errors }}</td>
+      <td>{{ row.weight }} {{ row.weight.errors }}</td>
+      <td>{{ row.reps }} {{ row.reps.errors }}</td>
+    </tr>
+  {% endfor %}
+</table>
+    <button>Save</button>
+  </form>
+{% endblock %}
