@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Workout Logger{% endblock %}</title>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'workouts:workout_list' %}">Workouts</a>
+    {% if user.is_authenticated %}
+      {{ user.username }}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button>Log out</button>
+      </form>
+    {% endif %}
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

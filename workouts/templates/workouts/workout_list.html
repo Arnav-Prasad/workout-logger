@@ -1,0 +1,15 @@
+{% extends "workouts/base.html" %}
+
+{% block content %}
+  <h1>Your workouts</h1>
+  {% for workout in workouts %}
+    <h2><a href="{% url 'workouts:session' workout.pk %}">{{ workout.date }}</a></h2>
+    <ul>
+      {% for s in workout.sets.all %}
+        <li>{{ s }} {% if s.is_overload %}⬆️{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% empty %}
+    <p>No workouts yet.</p>
+  {% endfor %}
+{% endblock %}
