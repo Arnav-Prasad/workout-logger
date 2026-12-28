@@ -1,28 +1,32 @@
-<p><a href="{% url 'workouts:workout_list' %}">← All workouts</a></p>
+{% extends "workouts/base.html" %}
 
-<h1>{{ workout.date }}</h1>
+{% block content %}
+  <p><a href="{% url 'workouts:workout_list' %}">← All workouts</a></p>
 
-{% if workout.notes %}
-  <p>{{ workout.notes }}</p>
-{% endif %}
+  <h1>{{ workout.date }}</h1>
 
-<table>
-  <tr>
-    <th>Exercise</th>
-    <th>Set</th>
-    <th>Weight</th>
-    <th>Reps</th>
-    <th>Overload</th>
-  </tr>
-  {% for s in workout.sets.all %}
+  {% if workout.notes %}
+    <p>{{ workout.notes }}</p>
+  {% endif %}
+
+  <table>
     <tr>
-      <td>{{ s.exercise }}</td>
-      <td>{{ s.set_number }}</td>
-      <td>{{ s.weight }}</td>
-      <td>{{ s.reps }}</td>
-      <td>{% if s.is_overload %}⬆️{% endif %}</td>
+      <th>Exercise</th>
+      <th>Set</th>
+      <th>Weight</th>
+      <th>Reps</th>
+      <th>Overload</th>
     </tr>
-  {% empty %}
-    <tr><td colspan="5">No sets logged.</td></tr>
-  {% endfor %}
-</table>
+    {% for s in workout.sets.all %}
+      <tr>
+        <td>{{ s.exercise }}</td>
+        <td>{{ s.set_number }}</td>
+        <td>{{ s.weight }}</td>
+        <td>{{ s.reps }}</td>
+        <td>{% if s.is_overload %}⬆️{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No sets logged.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}
