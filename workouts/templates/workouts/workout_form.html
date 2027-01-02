@@ -4,6 +4,7 @@
 
 {% block content %}
   <h1>Log workout</h1>
+  <p><a href="{% url 'workouts:exercise_create' %}">Add an exercise</a></p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

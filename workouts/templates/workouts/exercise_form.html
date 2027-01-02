@@ -1,0 +1,12 @@
+{% extends "workouts/base.html" %}
+
+{% block title %}Add exercise{% endblock %}
+
+{% block content %}
+  <h1>Add exercise</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Save</button>
+  </form>
+{% endblock %}
